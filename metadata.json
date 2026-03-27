@@ -1,0 +1,8 @@
+{
+  "name": "Remix: SmartStock Pro 2.0",
+  "description": "Système de gestion de stock entièrement automatisé avec algorithmes de suivi, assistant de bord et reporting analytique par script.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
