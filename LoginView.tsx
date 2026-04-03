@@ -1,6 +1,8 @@
 
-import React from 'react';
-import { Activity, ShieldCheck, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Activity, ShieldCheck, ArrowRight, Chrome } from 'lucide-react';
+import { auth } from './firebase';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 interface LoginViewProps {
   enterpriseName: string;
@@ -8,6 +10,24 @@ interface LoginViewProps {
 }
 
 export const LoginView = ({ enterpriseName, onLogin }: LoginViewProps) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      onLogin();
+    } catch (err: any) {
+      console.error("Login error:", err);
+      setError(err.message || "Erreur lors de la connexion Google");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#1a3a22] p-6 relative overflow-hidden">
       {/* Éléments décoratifs en arrière-plan */}
@@ -24,7 +44,7 @@ export const LoginView = ({ enterpriseName, onLogin }: LoginViewProps) => {
           </h1>
           <div className="flex items-center justify-center gap-2 mt-3">
              <div className="h-px w-8 bg-slate-100" />
-             <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Accès Sécurisé</p>
+             <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Accès Sécurisé Cloud</p>
              <div className="h-px w-8 bg-slate-100" />
           </div>
         </div>
@@ -34,16 +54,30 @@ export const LoginView = ({ enterpriseName, onLogin }: LoginViewProps) => {
             <ShieldCheck className="w-5 h-5 text-emerald-600" />
             <div>
               <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Session Administrateur</p>
-              <p className="text-[11px] font-bold text-slate-700 italic">Authentification Locale Active</p>
+              <p className="text-[11px] font-bold text-slate-700 italic">Synchronisation Cloud Active</p>
             </div>
           </div>
 
+          {error && (
+            <div className="bg-rose-50 text-rose-600 p-4 rounded-2xl text-[10px] font-bold uppercase text-center border border-rose-100">
+              {error}
+            </div>
+          )}
+
           <div className="space-y-6">
             <button 
-              onClick={onLogin} 
-              className="group w-full bg-[#1a3a22] text-white py-7 rounded-[2.5rem] font-black text-[11px] uppercase tracking-[0.2em] shadow-2xl hover:bg-emerald-900 transition-all active:scale-95 flex items-center justify-center gap-3"
+              onClick={handleGoogleLogin} 
+              disabled={isLoading}
+              className="group w-full bg-[#1a3a22] text-white py-7 rounded-[2.5rem] font-black text-[11px] uppercase tracking-[0.2em] shadow-2xl hover:bg-emerald-900 transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50"
             >
-              Lancer la plateforme <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Chrome className="w-5 h-5" />
+                  Connexion avec Google <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
             </button>
             
             <div className="text-center">
@@ -56,7 +90,7 @@ export const LoginView = ({ enterpriseName, onLogin }: LoginViewProps) => {
 
         <div className="mt-12 text-center border-t border-slate-50 pt-8">
           <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-300">
-            SmartStock Pro Hub - Édition Entreprise
+            SmartStock Pro Hub - Édition Cloud
           </p>
         </div>
       </div>

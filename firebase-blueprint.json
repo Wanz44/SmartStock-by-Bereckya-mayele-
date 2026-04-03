@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user profile data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "enterpriseName": { "type": "string" },
+        "lastSync": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory product item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "currentStock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "targetStock": { "type": "number" },
+        "monthlyNeed": { "type": "number" },
+        "unit": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "currency": { "type": "string" },
+        "siteId": { "type": "string" },
+        "lastInventoryDate": { "type": "string" }
+      }
+    },
+    "Site": {
+      "title": "Site",
+      "description": "Storage site or location",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "capacity": { "type": "number" },
+        "status": { "type": "string" },
+        "manager": { "type": "string" }
+      }
+    },
+    "InventoryLog": {
+      "title": "Inventory Log",
+      "description": "Log of stock movements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "type": { "type": "string", "enum": ["entry", "exit", "adjustment"] },
+        "reason": { "type": "string" },
+        "date": { "type": "string" },
+        "siteId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document"
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": "Product",
+      "description": "User's products collection"
+    },
+    "/users/{userId}/sites/{siteId}": {
+      "schema": "Site",
+      "description": "User's sites collection"
+    },
+    "/users/{userId}/history/{logId}": {
+      "schema": "InventoryLog",
+      "description": "User's movement history"
+    }
+  }
+}

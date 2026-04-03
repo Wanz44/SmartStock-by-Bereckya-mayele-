@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: /users/{userId}
+    // Fields:
+    //   - uid: string (required) - User's unique ID
+    //   - email: string (required) - User's email
+    //   - enterpriseName: string (optional) - Enterprise name
+    //   - lastSync: string (optional) - ISO 8601 timestamp
+    //
+    // Collection: /users/{userId}/products/{productId}
+    // Fields:
+    //   - id: string (required) - Product ID
+    //   - name: string (required) - Product name
+    //   - category: string (required) - Category
+    //   - currentStock: number (required) - Current stock level
+    //   - minStock: number (required) - Minimum stock level
+    //   - targetStock: number (required) - Target stock level
+    //   - monthlyNeed: number (required) - Monthly need
+    //   - unit: string (required) - Unit
+    //   - unitPrice: number (required) - Unit price
+    //   - currency: string (required) - Currency
+    //   - siteId: string (required) - Site ID
+    //   - lastInventoryDate: string (required) - ISO 8601 timestamp
+    //
+    // Collection: /users/{userId}/sites/{siteId}
+    // Fields:
+    //   - id: string (required) - Site ID
+    //   - name: string (required) - Site name
+    //   - location: string (required) - Location
+    //   - capacity: number (required) - Capacity
+    //   - status: string (required) - Status
+    //   - manager: string (required) - Manager
+    //
+    // Collection: /users/{userId}/history/{logId}
+    // Fields:
+    //   - id: string (required) - Log ID
+    //   - productId: string (required) - Product ID
+    //   - productName: string (required) - Product name
+    //   - quantity: number (required) - Quantity
+    //   - type: string (required) - entry, exit, adjustment
+    //   - reason: string (required) - Reason
+    //   - date: string (required) - ISO 8601 timestamp
+    //   - siteId: string (required) - Site ID
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data) {
+      return hasRequiredFields(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             (!('enterpriseName' in data) || (data.enterpriseName is string && data.enterpriseName.size() < 100)) &&
+             (!('lastSync' in data) || isValidDateString(data.lastSync));
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields(['id', 'name', 'category', 'currentStock', 'minStock', 'targetStock', 'unit', 'unitPrice', 'currency', 'siteId', 'lastInventoryDate']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.currentStock is number &&
+             data.minStock is number &&
+             data.targetStock is number &&
+             data.unitPrice is number &&
+             isValidDateString(data.lastInventoryDate);
+    }
+
+    function isValidSite(data) {
+      return hasRequiredFields(['id', 'name', 'location', 'capacity', 'status', 'manager']) &&
+             data.id is string && data.name is string && data.capacity is number;
+    }
+
+    function isValidHistory(data) {
+      return hasRequiredFields(['id', 'productId', 'productName', 'quantity', 'type', 'reason', 'date', 'siteId']) &&
+             data.type in ['entry', 'exit', 'adjustment'] &&
+             isValidDateString(data.date);
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /products/{productId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidProduct(request.resource.data);
+        allow update: if isOwner(userId) && isValidProduct(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /sites/{siteId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidSite(request.resource.data);
+        allow update: if isOwner(userId) && isValidSite(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{logId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistory(request.resource.data);
+        allow update: if isOwner(userId) && isValidHistory(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

@@ -6,10 +6,11 @@ import {
   MapPin, Globe, List, Plus, Edit3, Check, X,
   Printer, Layout, EyeOff, Hash, Type, 
   Maximize, Minimize, Paintbrush, Palette, TableProperties,
-  FileText, AlignLeft, AlignCenter, Bell, Tags, Box
+  FileText, AlignLeft, AlignCenter, Bell, Tags, Box, Cloud, RefreshCw
 } from 'lucide-react';
 import { AppSettings } from './types';
 import { StorageService } from './services/storageService';
+import { auth } from './firebase';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -23,6 +24,41 @@ export const SettingsView = ({ settings, onUpdateSettings, onResetSystem, notify
   const [localSettings, setLocalSettings] = useState<AppSettings>(settings);
   const [hasChanges, setHasChanges] = useState(false);
   const [newCategory, setNewCategory] = useState('');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(localStorage.getItem('ss_last_cloud_sync'));
+
+  const handleManualSync = async () => {
+    if (!auth.currentUser) {
+      notify("Veuillez vous connecter pour synchroniser.", "error");
+      return;
+    }
+    
+    setIsSyncing(true);
+    try {
+      const data = {
+        ss_products: StorageService.get('ss_products', []),
+        ss_sites: StorageService.get('ss_sites', []),
+        ss_history: StorageService.get('ss_history', []),
+        ss_tasks: StorageService.get('ss_tasks', []),
+        ss_settings: settings,
+        ss_suppliers: StorageService.get('ss_suppliers', []),
+        ss_furniture: StorageService.get('ss_furniture', []),
+        ss_furniture_audits: StorageService.get('ss_furniture_audits', []),
+        ss_needs_history: StorageService.get('ss_needs_history', []),
+        ss_logistics_balance: StorageService.get('ss_logistics_balance', 0)
+      };
+      
+      await StorageService.syncToCloud(data);
+      const now = new Date().toLocaleString();
+      setLastSync(now);
+      localStorage.setItem('ss_last_cloud_sync', now);
+      notify("Synchronisation Cloud terminée avec succès.", "success");
+    } catch (error) {
+      notify("Échec de la synchronisation Cloud.", "error");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   // Synchroniser avec les props seulement si le parent change (ex: reset ou import)
   // On évite de réinitialiser si l'utilisateur est en train de modifier localement
@@ -450,30 +486,63 @@ export const SettingsView = ({ settings, onUpdateSettings, onResetSystem, notify
         )}
 
         {activeRibbon === 'SYSTEM' && (
-          <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm space-y-8 animate-fade-in">
-             <div className="flex items-center gap-4">
-                <div className="p-3 bg-slate-100 rounded-2xl">
-                   <Database className="w-6 h-6 text-slate-600" />
+          <div className="space-y-8 animate-fade-in">
+             <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm space-y-8">
+                <div className="flex items-center gap-4">
+                   <div className="p-3 bg-emerald-50 rounded-2xl">
+                      <Cloud className="w-6 h-6 text-emerald-600" />
+                   </div>
+                   <h3 className="text-xl font-header italic uppercase">Synchronisation Cloud</h3>
                 </div>
-                <h3 className="text-xl font-header italic uppercase">Maintenance & Sauvegarde</h3>
+
+                <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                   <div className="flex items-center gap-4">
+                      <div className={`w-4 h-4 rounded-full ${auth.currentUser ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
+                      <div>
+                         <p className="text-[11px] font-black text-slate-700 uppercase tracking-tight">
+                            {auth.currentUser ? `Connecté : ${auth.currentUser.email}` : 'Non connecté au Cloud'}
+                         </p>
+                         <p className="text-[9px] font-bold text-slate-400 uppercase italic">
+                            Dernière synchro : {lastSync || 'Jamais'}
+                         </p>
+                      </div>
+                   </div>
+                   <button 
+                     onClick={handleManualSync}
+                     disabled={isSyncing || !auth.currentUser}
+                     className="flex items-center gap-3 px-8 py-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-black uppercase text-slate-600 hover:bg-slate-50 transition-all disabled:opacity-50 shadow-sm"
+                   >
+                     <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                     Synchroniser maintenant
+                   </button>
+                </div>
              </div>
 
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <button 
-                  onClick={handleExportBackup}
-                  className="flex flex-col items-center justify-center gap-4 p-10 rounded-[2.5rem] border border-slate-50 bg-slate-50 hover:bg-slate-100 transition-all group shadow-sm"
-                >
-                   <Download className="w-10 h-10 text-slate-300 group-hover:text-[#1a3a22] transition-colors" />
-                   <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Exporter Sauvegarde (.JSON)</span>
-                </button>
-                
-                <button 
-                  onClick={() => confirm("Réinitialisation totale ?") && onResetSystem()}
-                  className="flex flex-col items-center justify-center gap-4 p-10 rounded-[2.5rem] border border-rose-50 bg-rose-50 hover:bg-rose-100 transition-all group shadow-sm"
-                >
-                   <Trash2 className="w-10 h-10 text-rose-200 group-hover:text-rose-600 transition-colors" />
-                   <span className="text-[11px] font-black uppercase tracking-widest text-rose-400 italic">RÉINITIALISATION TOTALE</span>
-                </button>
+             <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm space-y-8">
+                <div className="flex items-center gap-4">
+                   <div className="p-3 bg-slate-100 rounded-2xl">
+                      <Database className="w-6 h-6 text-slate-600" />
+                   </div>
+                   <h3 className="text-xl font-header italic uppercase">Maintenance & Sauvegarde Locale</h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                   <button 
+                     onClick={handleExportBackup}
+                     className="flex flex-col items-center justify-center gap-4 p-10 rounded-[2.5rem] border border-slate-50 bg-slate-50 hover:bg-slate-100 transition-all group shadow-sm"
+                   >
+                      <Download className="w-10 h-10 text-slate-300 group-hover:text-[#1a3a22] transition-colors" />
+                      <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Exporter Sauvegarde (.JSON)</span>
+                   </button>
+                   
+                   <button 
+                     onClick={() => confirm("Réinitialisation totale ?") && onResetSystem()}
+                     className="flex flex-col items-center justify-center gap-4 p-10 rounded-[2.5rem] border border-rose-50 bg-rose-50 hover:bg-rose-100 transition-all group shadow-sm"
+                   >
+                      <Trash2 className="w-10 h-10 text-rose-200 group-hover:text-rose-600 transition-colors" />
+                      <span className="text-[11px] font-black uppercase tracking-widest text-rose-400 italic">RÉINITIALISATION TOTALE</span>
+                   </button>
+                </div>
              </div>
           </div>
         )}
