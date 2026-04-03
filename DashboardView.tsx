@@ -102,7 +102,7 @@ export const DashboardView = ({ products, sites, furniture, history, exchangeRat
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col min-h-[160px]">
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col min-h-[160px]">
            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2"><MapPin className="w-3 h-3 text-emerald-500" /> Valeur Consommables / Site</p>
            <div className="space-y-3 overflow-y-auto max-h-[120px] custom-scrollbar pr-2 flex-1">
              {siteValueStats.length === 0 ? (<p className="text-[10px] font-bold text-slate-300 italic uppercase py-4">Aucune donnée</p>) : (
@@ -116,21 +116,21 @@ export const DashboardView = ({ products, sites, furniture, history, exchangeRat
            </div>
         </div>
 
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-between min-h-[160px]">
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-between min-h-[160px]">
            <div><p className="text-[9px] font-black text-rose-400 uppercase tracking-widest mb-4">Seuils Critiques Réseau</p><h4 className={`text-5xl font-black italic tracking-tighter ${stats.alerts > 0 ? 'text-rose-500' : 'text-slate-200'}`}>{stats.alerts}</h4></div>
            <div className="flex justify-between items-center mt-2"><span className="text-[8px] font-black text-slate-300 uppercase italic">Alerte Rupture</span><Badge variant={stats.alerts > 0 ? "danger" : "success"}>{stats.alerts > 0 ? "Action!" : "Stock OK"}</Badge></div>
         </div>
 
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-between min-h-[160px]">
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-between min-h-[160px]">
            <div><p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-4">Articles Total Référencés</p><h4 className="text-5xl font-black italic tracking-tighter text-slate-900">{stats.prodCount}</h4></div>
            <div className="flex justify-between items-center mt-2"><span className="text-[8px] font-black text-slate-300 uppercase italic">Total SKU Actifs</span><Badge variant="success">Base de données OK</Badge></div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 bg-white p-10 rounded-[4rem] border border-slate-100 shadow-xl overflow-hidden">
+        <div className="lg:col-span-8 bg-white p-6 md:p-10 rounded-[3rem] md:rounded-[4rem] border border-slate-100 shadow-xl overflow-hidden">
           <div className="flex justify-between items-center mb-10"><div><h3 className="text-xl font-header italic uppercase flex items-center gap-3"><TrendingUp className="w-5 h-5 text-blue-500" /> Flux & Valeur Réseaux</h3><p className="text-[10px] font-black uppercase text-slate-400 mt-1 tracking-widest">Valeur Stock vs Flux Journaliers (15 Jours)</p></div></div>
-          <div className="h-[350px] w-full">
+          <div className="h-[300px] md:h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData}>
                 <defs><linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1}/><stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/></linearGradient></defs>
@@ -140,7 +140,7 @@ export const DashboardView = ({ products, sites, furniture, history, exchangeRat
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white p-10 rounded-[4rem] border border-slate-100 shadow-sm flex flex-col overflow-hidden">
+        <div className="lg:col-span-4 bg-white p-6 md:p-10 rounded-[3rem] md:rounded-[4rem] border border-slate-100 shadow-sm flex flex-col overflow-hidden">
            <h3 className="text-[14px] font-header italic uppercase mb-8 flex items-center gap-3"><Activity className="w-5 h-5 text-emerald-500" /> Santé par Site</h3>
            <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
               {siteHealthStats.map(site => (

@@ -129,6 +129,7 @@ const NavItem = ({ active, onClick, icon: Icon, label, alertCount = 0, isExpande
 export default function App() {
   const [activeView, setActiveView] = useState<ViewType>('dashboard');
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(StorageService.get('ss_sidebar_expanded', false));
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(StorageService.get('isLoggedIn', false));
   const [settings, setSettings] = useState<AppSettings>(StorageService.get('ss_settings', DEFAULT_SETTINGS));
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -441,14 +442,28 @@ export default function App() {
   if (!isLoggedIn) return <LoginView enterpriseName={settings.enterpriseName} onLogin={() => setIsLoggedIn(true)} />;
 
   return (
-    <div className={`min-h-screen flex bg-[#f8fafc] model-${settings.printModel} ${settings.showPageNumbers ? 'show-page-numbers' : ''}`}>
-      <aside className={`sidebar-float no-print transition-all duration-300 ease-in-out ${isSidebarExpanded ? 'w-[280px]' : 'w-[80px] items-center'}`}>
+    <div className={`min-h-screen flex bg-[#f8fafc] model-${settings.printModel} ${settings.showPageNumbers ? 'show-page-numbers' : ''} relative overflow-x-hidden`}>
+      {/* Mobile Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar-float no-print transition-all duration-300 ease-in-out ${isSidebarExpanded ? 'w-[280px]' : 'w-[80px] items-center'} ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className={`flex items-center gap-4 mb-10 ${isSidebarExpanded ? 'px-4' : 'justify-center'}`}>
           <button 
             onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors lg:block hidden"
           >
             <Menu className="w-6 h-6 text-emerald-400" />
+          </button>
+          <button 
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors lg:hidden"
+          >
+            <X className="w-6 h-6 text-emerald-400" />
           </button>
           {isSidebarExpanded && (
             <div className="flex items-center gap-2">
@@ -472,19 +487,19 @@ export default function App() {
         </div>
 
         <nav className={`flex-1 space-y-1 overflow-y-auto pr-0 w-full flex flex-col ${isSidebarExpanded ? 'px-2' : 'items-center'}`}>
-          <NavItem active={activeView === 'dashboard'} onClick={() => setActiveView('dashboard')} icon={LayoutDashboard} label="Tableau de bord" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'inventory'} onClick={() => setActiveView('inventory')} icon={Box} label="Inventaire" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'movements'} onClick={() => setActiveView('movements')} icon={ArrowRightLeft} label="Mouvements" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'automated_import'} onClick={() => setActiveView('automated_import')} icon={ClipboardPaste} label="Import Automatisé" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'furniture'} onClick={() => setActiveView('furniture')} icon={Lamp} label="Mobilier" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'sites'} onClick={() => setActiveView('sites')} icon={MapPin} label="Sites" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'suppliers'} onClick={() => setActiveView('suppliers')} icon={Truck} label="Fournisseurs" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'audit'} onClick={() => setActiveView('audit')} icon={CheckSquare} label="Audit & Écarts" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'traceability'} onClick={() => setActiveView('traceability')} icon={HistoryIcon} label="Historique" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'tasks'} onClick={() => setActiveView('tasks')} icon={CheckSquare} label="Agenda" alertCount={tasks.filter(t => t.status === 'En attente').length} isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'needs_list'} onClick={() => setActiveView('needs_list')} icon={ShoppingCart} label="Besoins" isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'trash'} onClick={() => setActiveView('trash')} icon={Trash2} label="Corbeille" alertCount={deletedProducts.length + deletedFurniture.length} isExpanded={isSidebarExpanded} />
-          <NavItem active={activeView === 'settings'} onClick={() => setActiveView('settings')} icon={Settings} label="Paramètres" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'dashboard'} onClick={() => { setActiveView('dashboard'); setIsMobileMenuOpen(false); }} icon={LayoutDashboard} label="Tableau de bord" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'inventory'} onClick={() => { setActiveView('inventory'); setIsMobileMenuOpen(false); }} icon={Box} label="Inventaire" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'movements'} onClick={() => { setActiveView('movements'); setIsMobileMenuOpen(false); }} icon={ArrowRightLeft} label="Mouvements" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'automated_import'} onClick={() => { setActiveView('automated_import'); setIsMobileMenuOpen(false); }} icon={ClipboardPaste} label="Import Automatisé" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'furniture'} onClick={() => { setActiveView('furniture'); setIsMobileMenuOpen(false); }} icon={Lamp} label="Mobilier" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'sites'} onClick={() => { setActiveView('sites'); setIsMobileMenuOpen(false); }} icon={MapPin} label="Sites" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'suppliers'} onClick={() => { setActiveView('suppliers'); setIsMobileMenuOpen(false); }} icon={Truck} label="Fournisseurs" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'audit'} onClick={() => { setActiveView('audit'); setIsMobileMenuOpen(false); }} icon={CheckSquare} label="Audit & Écarts" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'traceability'} onClick={() => { setActiveView('traceability'); setIsMobileMenuOpen(false); }} icon={HistoryIcon} label="Historique" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'tasks'} onClick={() => { setActiveView('tasks'); setIsMobileMenuOpen(false); }} icon={CheckSquare} label="Agenda" alertCount={tasks.filter(t => t.status === 'En attente').length} isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'needs_list'} onClick={() => { setActiveView('needs_list'); setIsMobileMenuOpen(false); }} icon={ShoppingCart} label="Besoins" isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'trash'} onClick={() => { setActiveView('trash'); setIsMobileMenuOpen(false); }} icon={Trash2} label="Corbeille" alertCount={deletedProducts.length + deletedFurniture.length} isExpanded={isSidebarExpanded} />
+          <NavItem active={activeView === 'settings'} onClick={() => { setActiveView('settings'); setIsMobileMenuOpen(false); }} icon={Settings} label="Paramètres" isExpanded={isSidebarExpanded} />
         </nav>
 
         <div className={`mt-8 ${isSidebarExpanded ? 'px-4' : ''}`}>
@@ -499,9 +514,20 @@ export default function App() {
         </div>
       </aside>
 
-      <main className={`flex-1 transition-all duration-300 p-12 pr-16 relative ${isSidebarExpanded ? 'ml-[320px]' : 'ml-[120px]'}`}>
-        <header className="mb-10 flex justify-between items-end no-print">
-          <div><p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-1">{settings.enterpriseName}</p><h2 className="text-[44px] font-header text-slate-900 leading-none italic uppercase">{getViewTitle(activeView)}</h2></div>
+      <main className={`flex-1 transition-all duration-300 p-6 md:p-12 pr-6 md:pr-16 relative main-content ${isSidebarExpanded ? 'lg:ml-[320px]' : 'lg:ml-[120px]'}`}>
+        <header className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end no-print gap-6">
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <button 
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="p-3 bg-white border border-slate-100 rounded-2xl shadow-sm lg:hidden"
+            >
+              <Menu className="w-6 h-6 text-emerald-600" />
+            </button>
+            <div>
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-1">{settings.enterpriseName}</p>
+              <h2 className="text-[32px] md:text-[44px] font-header text-slate-900 leading-none italic uppercase">{getViewTitle(activeView)}</h2>
+            </div>
+          </div>
         </header>
         <section className="animate-fade-in">
           {activeView === 'dashboard' && <DashboardView products={products} sites={sites} furniture={furniture} history={history} exchangeRate={settings.exchangeRate} setView={setActiveView} logisticsBalance={logisticsBalance} settings={settings} />}
